@@ -89,9 +89,9 @@ Além da implementação técnica, o projeto serviu como laboratório de aprendi
 
 Feito com 💙 por **Lauren Gularte Pereira** — 2026
 
-📧 E-mail: [lauren_004@hotmail.com](mailto:lauren_004@hotmail.com)
+📧 E-mail: lauren.gularte@outlook.com
 
-💼 LinkedIn: https://www.linkedin.com/in/lauren-gularte-pereira/
+💼 LinkedIn: [Lauren Gularte Pereira](https://www.linkedin.com/in/lauren-gularte)
 
-🌐 Projeto online: https://lauren-gularte.github.io/Meu-Dashboard-versao2/
+🌐 Projeto online: [https://lauren-gularte.github.io/Meu-Dashboard-versao2/](https://github.com/Lauren-Gularte/Meu-Dashboard-versao2/)
 
