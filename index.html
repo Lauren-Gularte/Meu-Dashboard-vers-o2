@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard produtivo · PrograMaria</title>
+  <meta name="description" content="Painel elegante de boas-vindas inspirado nas praias do Uruguai e tecnologia." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Outfit:wght@300;400;500;600;700;900&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet" />
+
+  <style>
+
+    :root {
+      --bg: #f7efe3;
+      --paper: #fffaf1;
+      --paper-2: #f1e3cf;
+      --brown: #9b715b;
+      --brown-dark: #6f4c3c;
+      --sky: #a9d3df;
+      --sky-dark: #527b86;
+      --ink: #2e3133;
+      --muted: #7e756c;
+      --line: rgba(111, 76, 60, .18);
+      --shadow: 0 18px 45px rgba(91, 67, 47, .10);
+      --white: #fffaf1;
+
+      /* aliases usados por alguns estilos inline/JS antigos */
+      --ocean-light: var(--sky);
+      --ocean-deep: var(--sky-dark);
+      --ocean-teal: var(--sky-dark);
+      --coral: var(--brown);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Outfit', sans-serif;
+      color: var(--ink);
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 13% 14%, rgba(169, 211, 223, .36), transparent 28%),
+        radial-gradient(circle at 86% 10%, rgba(155, 113, 91, .10), transparent 22%),
+        linear-gradient(135deg, #fffaf1 0%, var(--bg) 48%, #efe1ce 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(111, 76, 60, .032) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(111, 76, 60, .032) 1px, transparent 1px);
+      background-size: 38px 38px;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      right: -8vw;
+      bottom: -16vh;
+      z-index: 0;
+      width: 44vw;
+      height: 44vw;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(169, 211, 223, .32), transparent 64%);
+    }
+
+    button, input, textarea { font: inherit; }
+
+    .login-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .login-box {
+      width: min(100%, 380px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 3rem 2.5rem;
+      border-radius: 28px;
+      background: rgba(255, 250, 241, .88);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      color: var(--ink);
+    }
+
+    .login-box h2 { color: var(--ink) !important; }
+    .login-box p, #loading-msg { color: var(--muted) !important; }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      max-width: 1580px;
+      margin: 0 auto;
+      padding: 0 clamp(1.5rem, 4vw, 4rem);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: .75rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .logo-mark {
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+    }
+
+    .logo-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--brown);
+    }
+
+    .logo-text {
+      color: var(--sky-dark);
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .26em;
+      text-transform: uppercase;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: .25rem;
+      padding: .35rem;
+      border-radius: 999px;
+      background: rgba(255, 250, 241, .76);
+      border: 1px solid rgba(111, 76, 60, .12);
+      box-shadow: 0 12px 34px rgba(91, 67, 47, .08);
+    }
+
+    .mini-btn, .auth-btn, .t-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .3rem;
+      border: 0;
+      border-radius: 999px;
+      padding: .55rem .9rem;
+      color: var(--ink);
+      background: transparent;
+      box-shadow: none;
+      font-weight: 600;
+      font-size: .9rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background .2s ease, color .2s ease, transform .2s ease;
+    }
+
+    .mini-btn:hover, .auth-btn:hover, .t-btn:hover {
+      background: var(--sky);
+      color: var(--ink);
+      transform: translateY(-1px);
+    }
+
+    .sync-pill {
+      border-left: 1px solid var(--line);
+      color: var(--brown-dark);
+      font-size: .74rem;
+      font-weight: 600;
+      padding: .5rem .85rem;
+      white-space: nowrap;
+    }
+
+    .music-search {
+      display: flex;
+      align-items: center;
+      gap: .25rem;
+      padding-left: .25rem;
+    }
+
+    .music-search input {
+      width: clamp(140px, 15vw, 210px);
+      border: 0;
+      border-radius: 999px;
+      padding: .55rem .85rem;
+      color: var(--ink);
+      background: rgba(255, 255, 255, .66);
+      outline: 1px solid rgba(111, 76, 60, .10);
+      font-size: .88rem;
+    }
+
+    .music-search input::placeholder { color: rgba(46, 49, 51, .48); }
+    .music-search input:focus { outline: 2px solid rgba(169, 211, 223, .62); }
+    .music-search .mini-btn { white-space: nowrap; }
+
+    main {
+      display: grid;
+      grid-template-columns: 185px minmax(0, 1fr);
+      gap: 2.2rem;
+      align-items: flex-start;
+      padding: 1rem 0 .85rem;
+      width: 100%;
+    }
+
+    .character-panel {
+      position: relative;
+      top: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: .55rem;
+      padding-top: .1rem;
+    }
+
+    .avatar-ring {
+      position: relative;
+      width: 155px;
+      height: 155px;
+      flex: 0 0 auto;
+      padding: 4px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, var(--sky), var(--paper), var(--brown), var(--sky));
+      border: 4px solid rgba(255, 255, 255, .86);
+      outline: 1px solid rgba(111, 76, 60, .18);
+      box-shadow: 0 14px 34px rgba(91, 67, 47, .14);
+      animation: avatarOrbit 7s linear infinite;
+    }
+
+    .avatar-ring-inner {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 50%;
+      background: var(--paper);
+      animation: avatarCounterOrbit 7s linear infinite;
+    }
+
+    .char-img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    .status-dot {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      right: 9px;
+      bottom: 9px;
+      border-radius: 50%;
+      background: var(--sky-dark);
+      border: 2px solid var(--paper);
+      box-shadow: 0 0 0 4px rgba(169, 211, 223, .25);
+    }
+
+    @keyframes avatarOrbit { to { transform: rotate(360deg); } }
+    @keyframes avatarCounterOrbit { to { transform: rotate(-360deg); } }
+
+    .ai-nametag { display: none !important; }
+
+    .content-right {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    .greeting-block {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2.4rem;
+    }
+
+    .greeting-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .greeting-hero {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(2rem, 3vw, 3rem);
+      line-height: 1;
+      letter-spacing: -0.04em;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: .22rem;
+    }
+
+    .greeting-hero strong {
+      color: var(--sky-dark);
+      font-weight: 600;
+    }
+
+    .greeting-phrase {
+      color: var(--muted);
+      font-size: .9rem;
+      line-height: 1.38;
+      max-width: 560px;
+    }
+
+    .date-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      flex-shrink: 0;
+      min-width: 132px;
+      padding: .72rem .85rem;
+      border-radius: 24px;
+      background: rgba(255, 250, 241, .82);
+      border: 1px solid rgba(111, 76, 60, .14);
+      box-shadow: var(--shadow);
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .date-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 20px 48px rgba(91, 67, 47, .12);
+    }
+
+    .date-label {
+      color: var(--brown);
+      font-size: .56rem;
+      font-weight: 700;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .date-value, .clock-label {
+      color: var(--ink) !important;
+      font-size: .78rem;
+      font-weight: 700;
+      text-transform: capitalize;
+      text-align: right;
+    }
+
+    .clock-value {
+      color: var(--ink) !important;
+      font-family: 'Fraunces', serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      line-height: 1;
+      text-align: right;
+    }
+
+    .weather-card-link {
+      text-decoration: none;
+      cursor: pointer;
+      margin-right: .65rem;
+    }
+
+    .weather-card-link:hover { background: rgba(255, 255, 255, .72); }
+
+    .dashboard-grid {
+      display: grid;
+       grid-template-columns: minmax(330px, 1.05fr) minmax(330px, 1fr) minmax(280px, .85fr);
+      grid-template-rows: minmax(185px, .72fr) minmax(185px, .72fr);
+      gap: .85rem;
+      align-items: stretch;
+      margin-top: .9rem;
+      width: 100%;
+    }
+
+    .tool-card {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: .65rem;
+      padding: 1rem;
+      border-radius: 22px;
+      background: rgba(255, 250, 241, .80);
+      border: 1px solid rgba(111, 76, 60, .13);
+      box-shadow: var(--shadow);
+      color: var(--ink);
+    }
+
+    .tool-card::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 56px;
+      opacity: .72;
+      background: linear-gradient(175deg, transparent 45%, rgba(169, 211, 223, .35) 46%, rgba(169, 211, 223, .22) 100%);
+      pointer-events: none;
+    }
+
+    .widget-tasks::after {
+      background: linear-gradient(175deg, transparent 48%, rgba(155, 113, 91, .14) 49%, rgba(155, 113, 91, .08) 100%);
+    }
+
+    .widget-notes::after { background: none; }
+    .widget-pomo::after {
+      background: linear-gradient(175deg, transparent 46%, rgba(169, 211, 223, .40) 47%, rgba(169, 211, 223, .22) 100%);
+    }
+
+    .tool-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .tool-title {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      padding-bottom: .55rem;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+      font-size: .92rem;
+      font-weight: 600;
+      letter-spacing: .01em;
+      text-transform: lowercase;
+    }
+
+    .widget-events {
+      grid-column: 1;
+      grid-row: 1 / 3;
+      min-height: 400px;
+    }
+
+    .widget-tasks {
+      grid-column: 2;
+      grid-row: 1 / 3;
+      min-height: 400px;
+    }
+
+    .widget-notes {
+      grid-column: 3;
+      grid-row: 1;
+      min-height: 205px;
+    }
+
+    .widget-pomo {
+      grid-column: 3;
+      grid-row: 2;
+      min-height: 190px;
+      justify-content: center;
+    }
+
+    .events-wrapper, .tasks-wrapper {
+      max-height: 300px;
+      flex-grow: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: .45rem;
+      padding-right: .35rem;
+    }
+
+    .event-item, .task-item {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .48rem .62rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .64);
+      border: 1px solid rgba(111, 76, 60, .12);
+      color: var(--ink);
+      box-shadow: 0 5px 14px rgba(91, 67, 47, .06);
+    }
+
+    .event-name, .event-time, .task-item span { color: var(--ink); }
+
+    .event-name, .task-item span {
+      font-size: .82rem;
+      font-weight: 600;
+    }
+
+    .event-time {
+      margin-bottom: .2rem;
+      font-size: .66rem;
+      opacity: .62;
+    }
+
+    .task-item input {
+      cursor: pointer;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--sky-dark);
+    }
+
+    .t-input {
+      width: 100%;
+      padding: .58rem .7rem;
+      border-radius: 16px;
+      border: 1px solid rgba(111, 76, 60, .16);
+      color: var(--ink);
+      background: rgba(255, 255, 255, .70);
+      font-size: .84rem;
+    }
+
+    .t-input::placeholder { color: rgba(46, 49, 51, .46); }
+
+    .t-input:focus {
+      outline: 2px solid rgba(169, 211, 223, .55);
+      border-color: rgba(82, 123, 134, .35);
+    }
+
+    .widget-notes .mini-btn,
+    .pomo-actions .t-btn,
+    #event-action-btn,
+    #event-cancel-btn {
+      background: var(--brown) !important;
+      color: var(--paper) !important;
+      border: 0 !important;
+      border-radius: 999px !important;
+    }
+
+    .widget-notes .mini-btn:hover,
+    .pomo-actions .t-btn:hover,
+    #event-action-btn:hover,
+    #event-cancel-btn:hover {
+      background: var(--sky-dark) !important;
+      color: var(--paper) !important;
+    }
+
+    .pomo-display {
+      color: var(--ink);
+      font-family: 'Fraunces', serif;
+      font-size: clamp(2.45rem, 3.8vw, 3.55rem);
+      font-weight: 600;
+      letter-spacing: .02em;
+      line-height: 1;
+      text-align: center;
+      margin: .15rem 0 .35rem;
+    }
+
+    .pomo-actions {
+      display: flex;
+      gap: .5rem;
+      justify-content: center;
+    }
+
+    .pomo-actions .t-btn {
+      min-width: 88px;
+      color: var(--paper) !important;
+      background: var(--brown) !important;
+    }
+
+    .reset-pomo-btn {
+      min-width: 62px !important;
+      padding-inline: .75rem !important;
+      color: var(--paper) !important;
+      background: var(--brown) !important;
+    }
+
+    .notepad-area {
+      min-height: 118px;
+      height: 100%;
+      flex-grow: 1;
+      resize: none;
+    }
+
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem;
+      flex-wrap: wrap;
+      padding: .75rem 0 1.2rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .footer-l, .footer-r {
+      color: var(--muted);
+      font-size: .72rem;
+    }
+
+    .footer-r a {
+      color: var(--sky-dark);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .footer-r a:hover { text-decoration: underline; }
+
+    .sync-toast {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 200;
+      display: none;
+      padding: .75rem 1rem;
+      border-radius: 999px;
+      background: var(--brown-dark);
+      color: var(--paper);
+      box-shadow: 0 12px 26px rgba(91, 67, 47, .18);
+      font-weight: 700;
+    }
+
+    .sync-toast.show {
+      display: block;
+      animation: toastPop .35s ease both;
+    }
+
+    @keyframes toastPop {
+      from { opacity: 0; transform: scale(.96) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @media (max-width: 1180px) {
+      main {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
+      .character-panel {
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+      }
+
+      .dashboard-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .widget-events, .widget-tasks, .widget-notes, .widget-pomo {
+        grid-column: auto;
+        grid-row: auto;
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 760px) {
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .top-actions {
+        justify-content: flex-start;
+        border-radius: 24px;
+      }
+
+      .greeting-block {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .date-card { align-items: flex-start; }
+      .weather-card-link { margin-right: 0; }
+      .dashboard-grid { grid-template-columns: 1fr; }
+
+      .mini-btn {
+        padding: .5rem .85rem;
+        font-size: .82rem;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- Login Screen -->
+  <div class="login-screen" id="login-screen">
+    <div class="login-box">
+      <div class="logo-mark" style="justify-content: center; margin-bottom: 1rem;">
+        <div class="logo-dot"></div><span class="logo-text">Lauren · Dashboard</span>
+      </div>
+      <h2 style="font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--white); text-align: center;">Bem-vinda! 👋</h2>
+      <p style="font-size: 0.85rem; color: var(--ocean-light); margin-bottom: 2rem; text-align: center;">Faça login com
+        sua conta do Google para acessar o dashboard.</p>
+      <button id="auth-btn" class="auth-btn"
+        style="display: none; width: 100%; padding: 0.8rem; font-size: 0.9rem;">Entrar com Google</button>
+      <div id="loading-msg" style="font-size: 0.8rem; color: rgba(255, 255, 255, 0.5); margin-top: 1rem;">Conectando com
+        o Google...</div>
+    </div>
+  </div>
+
+  <div class="page" id="dashboard-page" style="display: none;">
+    <!-- HEADER -->
+    <header>
+      <div class="logo-mark">
+        <div class="logo-dot"></div><span class="logo-text">Por onde começo hoje?</span>
+      </div>
+      <div class="top-actions">
+        <!-- Quick Links -->
+        <a href="https://mail.google.com/mail/u/0/#inbox" target="_blank" class="mini-btn">📧 Gmail</a>
+        <a href="https://calendar.google.com/calendar/r" target="_blank" class="mini-btn">🗓️ Agenda</a>
+        <a href="https://mail.google.com/tasks/canvas" target="_blank" class="mini-btn">✅ Tarefas</a>
+        <form class="music-search" onsubmit="searchYouTubeMusic(event)">
+          <input type="text" id="music-search-input" placeholder="buscar música..." autocomplete="off" />
+          <button class="mini-btn" type="submit">🎧 YouTube</button>
+        </form>
+        <button class="mini-btn" type="button" onclick="manualRefresh()">🔄 Atualizar</button>
+        <span class="sync-pill" id="sync-status">Última sync: —</span>
+
+
+      </div>
+    </header>
+
+    <!-- MAIN -->
+    <main>
+      <!-- LEFT: AI Widget -->
+      <div class="character-panel">
+        <div class="avatar-ring">
+          <div class="avatar-ring-inner"><img id="char-img" class="char-img" src="personagem.png" alt="Avatar Lauren" />
+          </div>
+          <div class="status-dot" title="Online"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Dashboard Content -->
+      <div class="content-right">
+        <div class="greeting-block">
+          <div class="greeting-text">
+            <h1 class="greeting-hero">Oi, <strong id="greeting-name">Lauren</strong>!</h1>
+            <p class="greeting-phrase">Ótimo dia para manter o foco em um espaço leve, criativo e organizado.</p>
+          </div>
+
+          <a class="date-card weather-card-link" href="https://www.climatempo.com.br/previsao-do-tempo/15-dias/cidade/366/santamaria-rs" target="_blank" rel="noopener" title="Abrir previsão completa no Climatempo">
+            <span class="date-label">☁️ Clima em SM</span>
+            <span class="date-value" id="weather-temp" style="font-size: 1.1rem;">--°C</span>
+            <div class="clock-label" style="margin-top: 4px;">ver previsão</div>
+          </a>
+          <div class="date-card">
+            <span class="date-label">📅 Hoje</span>
+            <span class="date-value" id="date-full">—</span>
+            <div class="clock-value" id="clock-val">—</div>
+          </div>
+        </div>
+
+        <!-- NEW TOOLS GRID -->
+        <div class="dashboard-grid">
+
+          <!-- Eventos -->
+          <div class="tool-card widget-events">
+            <div class="tool-title">📅 Eventos</div>
+            <div class="events-wrapper" id="events-list">Carregando...</div>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: auto;">
+              <input type="text" id="new-event-title" class="t-input" placeholder="Título do evento (editando...)">
+              <div style="display: flex; gap: 0.5rem;">
+                <input type="date" id="new-event-date" class="t-input" style="flex: 1;" title="Data do evento">
+                <input type="time" id="new-event-time" class="t-input" style="width: 100px;" title="Hora">
+              </div>
+              <div style="display: flex; gap: 0.5rem;">
+                <button class="t-btn" id="event-action-btn" onclick="addEvent()" style="flex-grow: 1;">Salvar /
+                  Adicionar Novo</button>
+                <button class="t-btn" id="event-cancel-btn" onclick="cancelEditEvent()"
+                  style="display:none; background:var(--coral);">Cancelar Edição</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tarefas -->
+          <div class="tool-card widget-tasks">
+            <div class="tool-title">✅ Lista de Tarefas</div>
+            <div class="tasks-wrapper" id="tasks-list-container">Carregando tarefas...</div>
+            <div style="display: flex; gap: 0.5rem; margin-top: auto;">
+              <input type="text" id="new-task-title" class="t-input" placeholder="O que precisa ser feito?">
+              <button class="t-btn" onclick="addTask()">+</button>
+            </div>
+          </div>
+
+          <!-- Pomodoro -->
+          <div class="tool-card widget-pomo">
+            <div class="tool-title">🍅 Foco (Pomodoro)</div>
+            <div class="pomo-display" id="pomo-timer">25:00</div>
+            <div class="pomo-actions">
+              <button class="t-btn" id="pomo-btn" onclick="togglePomodoro()" style="flex:1;">▶ Iniciar Foco</button>
+              <button class="t-btn reset-pomo-btn" onclick="resetPomodoro()">Reset</button>
+            </div>
+          </div>
+
+          <!-- Notas -->
+          <div class="tool-card widget-notes">
+            <div class="tool-title" style="justify-content: space-between;">
+              <span>📝 Bloco de Notas</span>
+              <button class="mini-btn" onclick="downloadNotes()">Baixar .txt</button>
+            </div>
+            <textarea id="notepad-area" class="t-input notepad-area"
+              placeholder="Suas anotações (salvas automaticamente)..." oninput="saveNotes()"></textarea>
+          </div>
+
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <span class="footer-l">© 2026 Lauren · Feito com Vibecoding &amp; IA</span>
+      <span class="footer-r"><a href="https://www.programaria.org" target="_blank" rel="noopener">PrograMaria</a></span>
+    </footer>
+  </div>
+
+  <div class="sync-toast" id="sync-toast">✨ Dados atualizados</div>
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://apis.google.com/js/api.js" async defer></script>
+  <script>
+    const CLIENT_ID = '573073053778-bobot1of9mbnun1ia0gvrpih3gb5mua6.apps.googleusercontent.com';
+    const SCOPES = 'https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/tasks https://www.googleapis.com/auth/userinfo.profile';
+
+    let tokenClient, gapiInited = false, gisInited = false;
+
+    window.addEventListener('load', () => {
+      const checkScripts = setInterval(() => {
+        if (window.gapi && window.google) {
+          clearInterval(checkScripts);
+          gapi.load('client', initializeGapiClient);
+          initializeGisClient();
+        }
+      }, 100);
+
+      // Init local tools
+      fetchWeather();
+      loadNotes();
+    });
+
+    async function initializeGapiClient() {
+      await gapi.client.init({
+        discoveryDocs: [
+          'https://www.googleapis.com/discovery/v1/apis/gmail/v1/rest',
+          'https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest',
+          'https://www.googleapis.com/discovery/v1/apis/tasks/v1/rest'
+        ],
+      });
+      gapiInited = true;
+      maybeEnableButtons();
+    }
+
+    function initializeGisClient() {
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: CLIENT_ID,
+        scope: SCOPES,
+        callback: async (tokenResponse) => {
+          if (tokenResponse && tokenResponse.access_token) {
+            await handleAuthSuccess(tokenResponse);
+          }
+        },
+      });
+      gisInited = true;
+      maybeEnableButtons();
+    }
+
+    function maybeEnableButtons() {
+      if (gapiInited && gisInited) {
+        const authBtn = document.getElementById('auth-btn');
+        authBtn.style.display = 'block';
+        authBtn.onclick = () => {
+          if (gapi.client.getToken() === null) tokenClient.requestAccessToken({ prompt: 'consent' });
+          else tokenClient.requestAccessToken({ prompt: '' });
+        };
+        document.getElementById('loading-msg').style.display = 'none';
+
+        // Tenta manter a sessão após F5 usando token salvo na aba atual.
+        restoreSavedSession();
+      }
+    }
+
+
+    async function handleAuthSuccess(tokenResponse) {
+      const expiresIn = Number(tokenResponse.expires_in || 3600);
+      const expiresAt = Date.now() + Math.max(0, expiresIn - 120) * 1000;
+
+      sessionStorage.setItem('google_access_token', tokenResponse.access_token);
+      sessionStorage.setItem('google_token_expires_at', String(expiresAt));
+
+      gapi.client.setToken({ access_token: tokenResponse.access_token });
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('dashboard-page').style.display = 'grid';
+
+      await loadUserProfile(tokenResponse.access_token);
+      fetchGoogleData({ showToast: false });
+      startAutoSync();
+    }
+
+    async function restoreSavedSession() {
+      const savedToken = sessionStorage.getItem('google_access_token');
+      const expiresAt = Number(sessionStorage.getItem('google_token_expires_at') || 0);
+
+      if (!savedToken || Date.now() > expiresAt) return;
+
+      gapi.client.setToken({ access_token: savedToken });
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('dashboard-page').style.display = 'grid';
+
+      await loadUserProfile(savedToken);
+      fetchGoogleData({ showToast: false });
+      startAutoSync();
+    }
+
+    async function loadUserProfile(accessToken) {
+      try {
+        const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+          headers: { Authorization: 'Bearer ' + accessToken }
+        });
+        const info = await res.json();
+        updateLoggedUserUI(info);
+      } catch (e) {
+        console.warn('Não foi possível buscar nome/foto do usuário. Mantendo avatar padrão.', e);
+        updateLoggedUserUI({});
+      }
+    }
+
+    function updateLoggedUserUI(info) {
+      const firstName = (info.given_name || info.name || 'você').split(' ')[0];
+
+      document.getElementById('greeting-name').textContent = firstName;
+
+      const avatar = document.getElementById('char-img');
+      if (!avatar) return;
+
+      avatar.referrerPolicy = 'no-referrer';
+      avatar.onerror = () => {
+        avatar.src = 'personagem.png';
+        avatar.alt = `Avatar de ${firstName}`;
+        avatar.style.objectPosition = 'center top';
+        avatar.onerror = null;
+      };
+
+      if (info.picture) {
+        const photoUrl = info.picture.includes('=s')
+          ? info.picture.split('=s')[0] + '=s400-c'
+          : info.picture;
+        avatar.src = photoUrl;
+        avatar.alt = `Foto de perfil de ${firstName}`;
+        avatar.style.objectPosition = 'center center';
+      } else {
+        avatar.src = 'personagem.png';
+        avatar.alt = `Avatar de ${firstName}`;
+        avatar.style.objectPosition = 'center top';
+      }
+    }
+
+
+    let autoSyncInterval = null;
+    let lastEventsSignature = '';
+    let lastTasksSignature = '';
+
+    async function fetchGoogleData(options = {}) {
+      const showToast = options.showToast ?? true;
+      await Promise.all([
+        loadEventsList(showToast),
+        loadTasksList(showToast)
+      ]);
+      updateSyncStatus();
+    }
+
+    function startAutoSync() {
+      if (autoSyncInterval) return;
+      autoSyncInterval = setInterval(() => {
+        if (gapi.client.getToken()) fetchGoogleData({ showToast: true });
+      }, 60000);
+    }
+
+    function manualRefresh() {
+      if (!gapi.client.getToken()) {
+        forceGoogleLogin();
+        return;
+      }
+      fetchGoogleData({ showToast: true });
+    }
+
+    function updateSyncStatus() {
+      const el = document.getElementById('sync-status');
+      if (!el) return;
+      const now = new Date();
+      el.textContent = `Última sync: ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    }
+
+    function showSyncToast(message) {
+      const toast = document.getElementById('sync-toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3200);
+    }
+
+
+
+    function searchYouTubeMusic(event) {
+      event.preventDefault();
+      const input = document.getElementById('music-search-input');
+      const query = input ? input.value.trim() : '';
+      if (!query) {
+        if (input) input.focus();
+        return;
+      }
+      const url = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query);
+      window.open(url, 'youtube_music_search');
+    }
+
+    function forceGoogleLogin() {
+      tokenClient.requestAccessToken({ prompt: 'consent' });
+    }
+
+    // --- EVENTS LOGIC ---
+    async function loadEventsList(showToast = true) {
+      const eventsListContainer = document.getElementById('events-list');
+      eventsListContainer.innerHTML = 'Buscando eventos...';
+      try {
+        const startOfDay = new Date();
+        startOfDay.setHours(0, 0, 0, 0);
+        const endOfDay = new Date();
+        endOfDay.setDate(endOfDay.getDate() + 7);
+
+        const res = await gapi.client.calendar.events.list({
+          'calendarId': 'primary',
+          'timeMin': startOfDay.toISOString(),
+          'timeMax': endOfDay.toISOString(),
+          'showDeleted': false,
+          'singleEvents': true,
+          'orderBy': 'startTime',
+          'maxResults': 10
+        });
+        const events = res.result.items || [];
+        const newSignature = JSON.stringify(events.map(e => [e.id, e.updated, e.summary, e.start?.dateTime || e.start?.date]));
+        if (showToast && lastEventsSignature && newSignature !== lastEventsSignature) {
+          showSyncToast('📅 Agenda atualizada');
+        }
+        lastEventsSignature = newSignature;
+        eventsListContainer.innerHTML = '';
+        if (events && events.length > 0) {
+          events.forEach(e => {
+            let start = e.start.dateTime || e.start.date;
+            let d = new Date(start);
+            let timeStr = d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+            let div = document.createElement('div');
+            div.className = 'event-item';
+
+            let timeStrVal = pad(d.getHours()) + ":" + pad(d.getMinutes());
+            div.innerHTML = `
+                  <div style="flex-grow: 1;">
+                    <div class="event-time">${timeStr}</div>
+                    <div class="event-name">${e.summary}</div>
+                  </div>
+                  <div style="display:flex; gap:0.3rem;">
+                    <button class="mini-btn" style="padding:0.2rem 0.4rem; font-size:0.7rem;" onclick="startEditEvent('${e.id}', '${e.summary.replace("'", "\'")}', '${timeStrVal}', '${start}')" title="Editar">✏️</button>
+                    <button class="mini-btn" style="padding:0.2rem 0.4rem; font-size:0.7rem;" onclick="deleteEvent('${e.id}')" title="Excluir">🗑️</button>
+                  </div>
+                `;
+            div.style.display = 'flex';
+            div.style.alignItems = 'center';
+            div.style.justifyContent = 'space-between';
+
+            eventsListContainer.appendChild(div);
+          });
+        } else {
+          eventsListContainer.innerHTML = '<div style="color:rgba(255,255,255,0.5); font-size:0.8rem;">Sem eventos na semana.</div>';
+        }
+      } catch (e) {
+        console.error('Erro calendar:', e);
+        eventsListContainer.innerHTML = '<div style="color:#ff6b6b; font-size:0.8rem;">Erro ao buscar. Você ativou a API do Google Calendar no Cloud Console?</div>';
+      }
+    }
+
+    async function addEvent() {
+      let title = document.getElementById('new-event-title').value;
+      let dateVal = document.getElementById('new-event-date').value;
+      let time = document.getElementById('new-event-time').value;
+      if (!title || !time || !dateVal) return alert("Preencha o título, data e a hora!");
+
+      let [y, mo, d_day] = dateVal.split('-');
+      let [h, m] = time.split(':');
+      let startD = new Date(y, mo - 1, d_day, h, m, 0, 0);
+      let end = new Date(startD.getTime() + 60 * 60 * 1000); // +1 hour
+
+      let event = {
+        'summary': title,
+        'start': { 'dateTime': startD.toISOString(), 'timeZone': 'America/Sao_Paulo' },
+        'end': { 'dateTime': end.toISOString(), 'timeZone': 'America/Sao_Paulo' }
+      };
+
+      try {
+        await gapi.client.calendar.events.insert({ 'calendarId': 'primary', 'resource': event });
+        document.getElementById('new-event-title').value = '';
+        document.getElementById('new-event-date').value = '';
+        document.getElementById('new-event-time').value = '';
+        loadEventsList();
+      } catch (e) {
+        alert('Erro ao adicionar evento. Verifique o console.');
+        console.error(e);
+      }
+    }
+
+
+    // --- EDIT / DELETE EVENTS ---
+    let editingEventId = null;
+    let editingEventStart = null;
+
+    function startEditEvent(id, summary, timeVal, fullStartIso) {
+      editingEventId = id;
+      editingEventStart = fullStartIso;
+
+      document.getElementById('new-event-title').value = summary;
+      document.getElementById('new-event-time').value = timeVal;
+
+      // Extract YYYY-MM-DD from fullStartIso
+      let dateObj = new Date(fullStartIso);
+      let yyyy = dateObj.getFullYear();
+      let mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+      let dd = String(dateObj.getDate()).padStart(2, '0');
+      document.getElementById('new-event-date').value = `${yyyy}-${mm}-${dd}`;
+
+      let btn = document.getElementById('event-action-btn');
+      btn.textContent = 'Atualizar Evento';
+      btn.onclick = updateEvent;
+
+      document.getElementById('event-cancel-btn').style.display = 'block';
+    }
+
+    function cancelEditEvent() {
+      editingEventId = null;
+      editingEventStart = null;
+
+      document.getElementById('new-event-title').value = '';
+      document.getElementById('new-event-date').value = '';
+      document.getElementById('new-event-time').value = '';
+
+      let btn = document.getElementById('event-action-btn');
+      btn.textContent = '+';
+      btn.onclick = addEvent;
+
+      document.getElementById('event-cancel-btn').style.display = 'none';
+    }
+
+    async function updateEvent() {
+      if (!editingEventId) return;
+      let title = document.getElementById('new-event-title').value;
+      let dateVal = document.getElementById('new-event-date').value;
+      let time = document.getElementById('new-event-time').value;
+      if (!title || !time || !dateVal) return alert("Preencha o título, data e a hora!");
+
+      let [y, mo, d_day] = dateVal.split('-');
+      let [h, m] = time.split(':');
+      let d = new Date(y, mo - 1, d_day, h, m, 0, 0);
+      let end = new Date(d.getTime() + 60 * 60 * 1000); // +1 hour duration
+
+      let patchData = {
+        'summary': title,
+        'start': { 'dateTime': d.toISOString(), 'timeZone': 'America/Sao_Paulo' },
+        'end': { 'dateTime': end.toISOString(), 'timeZone': 'America/Sao_Paulo' }
+      };
+
+      try {
+        await gapi.client.calendar.events.patch({
+          'calendarId': 'primary',
+          'eventId': editingEventId,
+          'resource': patchData
+        });
+        cancelEditEvent();
+        loadEventsList();
+      } catch (e) {
+        console.error(e);
+        alert("Erro ao editar evento.");
+      }
+    }
+
+    async function deleteEvent(id) {
+      if (!confirm("Tem certeza que deseja excluir este evento?")) return;
+      try {
+        await gapi.client.calendar.events.delete({
+          'calendarId': 'primary',
+          'eventId': id
+        });
+        loadEventsList();
+      } catch (e) {
+        console.error(e);
+        alert("Erro ao excluir evento.");
+      }
+    }
+
+
+    // --- TASKS LOGIC ---
+    async function loadTasksList(showToast = true) {
+      const container = document.getElementById('tasks-list-container');
+      container.innerHTML = 'Buscando tarefas...';
+      try {
+        const res = await gapi.client.tasks.tasks.list({ 'tasklist': '@default', 'showCompleted': false, 'maxResults': 15 });
+        const tasks = res.result.items || [];
+        container.innerHTML = '';
+        if (tasks.length === 0) {
+          container.innerHTML = '<div style="color:rgba(255,255,255,0.5); font-size:0.8rem;">Nenhuma tarefa pendente!</div>';
+        }
+        tasks.forEach(t => {
+          let div = document.createElement('div');
+          div.className = 'task-item';
+          div.innerHTML = `<input type="checkbox" onclick="completeTask('${t.id}')" title="Marcar concluída"> <span>${t.title}</span>`;
+          container.appendChild(div);
+        });
+      } catch (e) {
+        console.error('Erro tarefas', e);
+        container.innerHTML = '<div style="color:#ff6b6b; font-size:0.8rem; margin-bottom:0.5rem;">As novas permissões de Tarefas não foram aceitas ainda ou a API não foi ativada.</div><button class="mini-btn" style="background: var(--coral);" onclick="forceGoogleLogin()">Autorizar Novamente</button>';
+      }
+    }
+
+    async function completeTask(taskId) {
+      try {
+        let res = await gapi.client.tasks.tasks.get({ 'tasklist': '@default', 'task': taskId });
+        let task = res.result;
+        task.status = 'completed';
+        await gapi.client.tasks.tasks.update({ 'tasklist': '@default', 'task': taskId, 'resource': task });
+        loadTasksList();
+      } catch (e) { console.error('Erro ao completar', e); }
+    }
+
+    async function addTask() {
+      let title = document.getElementById('new-task-title').value;
+      if (!title) return;
+      try {
+        await gapi.client.tasks.tasks.insert({ 'tasklist': '@default', 'resource': { 'title': title } });
+        document.getElementById('new-task-title').value = '';
+        loadTasksList();
+      } catch (e) { alert('Erro ao adicionar tarefa.'); console.error('Erro add task', e); }
+    }
+
+    // --- WEATHER LOGIC ---
+    async function fetchWeather() {
+      try {
+        let res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=-29.6842&longitude=-53.8069&current_weather=true');
+        let data = await res.json();
+        document.getElementById('weather-temp').textContent = `${Math.round(data.current_weather.temperature)}°C`;
+      } catch (e) { }
+    }
+
+    // --- NOTEPAD LOGIC ---
+    function saveNotes() {
+      localStorage.setItem('lauren_notes', document.getElementById('notepad-area').value);
+    }
+    function loadNotes() {
+      let saved = localStorage.getItem('lauren_notes');
+      if (saved) document.getElementById('notepad-area').value = saved;
+    }
+    function downloadNotes() {
+      let text = document.getElementById('notepad-area').value;
+      let blob = new Blob([text], { type: "text/plain" });
+      let a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Anotacoes_Lauren.txt";
+      a.click();
+    }
+
+    // --- POMODORO LOGIC ---
+    let pomoTime = 25 * 60;
+    let pomoInterval = null;
+    let isPomoRunning = false;
+    function updatePomoDisplay() {
+      let m = Math.floor(pomoTime / 60).toString().padStart(2, '0');
+      let s = (pomoTime % 60).toString().padStart(2, '0');
+      document.getElementById('pomo-timer').textContent = `${m}:${s}`;
+    }
+    function togglePomodoro() {
+      if (isPomoRunning) {
+        clearInterval(pomoInterval);
+        isPomoRunning = false;
+        document.getElementById('pomo-btn').textContent = '▶ Continuar';
+        document.getElementById('pomo-btn').style.background = 'var(--ocean-teal)';
+      } else {
+        isPomoRunning = true;
+        document.getElementById('pomo-btn').textContent = '⏸ Pausar';
+        document.getElementById('pomo-btn').style.background = 'var(--coral)';
+        pomoInterval = setInterval(() => {
+          pomoTime--;
+          if (pomoTime < 0) {
+            pomoTime = 5 * 60;
+            alert('Pomodoro finalizado! Hora de uma pausa rápida de 5 minutos.');
+            resetPomodoro();
+          } else {
+            updatePomoDisplay();
+          }
+        }, 1000);
+      }
+    }
+    function resetPomodoro() {
+      clearInterval(pomoInterval);
+      isPomoRunning = false;
+      pomoTime = 25 * 60;
+      document.getElementById('pomo-btn').textContent = '▶ Iniciar Foco';
+      document.getElementById('pomo-btn').style.background = 'var(--ocean-teal)';
+      updatePomoDisplay();
+    }
+    // --- CLOCK ---
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function tick() {
+      const now = new Date();
+      document.getElementById('date-full').textContent =
+        now.toLocaleDateString('pt-BR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      document.getElementById('clock-val').textContent =
+        `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} hs`;
+    }
+    tick(); setInterval(tick, 1000);
+  </script>
+</body>
+
+</html>
