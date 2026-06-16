@@ -93,5 +93,5 @@ Feito com 💙 por **Lauren Gularte Pereira** — 2026
 
 💼 LinkedIn: [Lauren Gularte Pereira](https://www.linkedin.com/in/lauren-gularte)
 
-🌐 Projeto online: [https://lauren-gularte.github.io/Meu-Dashboard-versao2/](https://github.com/Lauren-Gularte/Meu-Dashboard-versao2/)
+🌐 Projeto online: [https://lauren-gularte.github.io/Meu-Dashboard-versao2/](https://lauren-gularte.github.io/Meu-Dashboard-versao2/)
 
